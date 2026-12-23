@@ -1,0 +1,218 @@
+NEW PRICER : NOTICE
+Pricer Options de Change · Crédit Agricole du Maroc · Salle des Marchés BFI
+Version du 14 décembre 2026
+
+
+CE QUE CONTIENT CE DOSSIER
+
+  New_pricer.html                        Le pricer. Un seul fichier, rien à installer. À ouvrir dans Chrome ou Edge.
+  Donnees_Bloomberg.xlsx                 Le classeur Excel des données de marché (feuilles BBG, TEST, PANIER, Tableau, LISEZ-MOI).
+  Macro_Export_CSV.bas                   La macro Excel qui envoie les données au pricer toutes les 5 secondes.
+  Donnees_Bloomberg_exemple.csv          Un fichier d'exemple, pour essayer le pricer sans Excel.
+  Rapport_modifications_New_pricer.pdf   Ce qui a changé et ce qui a été vérifié.
+
+
+1. TRANSFÉRER LE DOSSIER SUR UN AUTRE PC
+
+  - Copiez le dossier entier (clé USB, ou fichier zip à décompresser sur l'autre PC).
+  - Gardez New_pricer.html et le classeur Excel DANS LE MÊME DOSSIER. C'est la seule règle :
+    le pricer et la macro cherchent leurs fichiers dans leur propre dossier, aucun chemin n'est écrit en dur.
+  - Mettez le dossier sur un disque local (par exemple C:\Pricer). Dans un dossier synchronisé avec OneDrive
+    ou SharePoint, la macro ne peut pas écrire ses fichiers (la barre d'état d'Excel le signale).
+  - Ouvrez New_pricer.html depuis le dossier décompressé, pas depuis l'aperçu d'un zip ou d'un e-mail.
+
+
+2. METTRE LA MACRO DANS LE CLASSEUR (une seule fois, une minute)
+
+  1. Ouvrez Donnees_Bloomberg.xlsx.
+  2. Faites Alt+F11 (sur Mac : menu Outils > Macro > Visual Basic Editor).
+     Dans l'éditeur : menu Fichier > Importer un fichier, puis choisissez Macro_Export_CSV.bas.
+  3. Fermez l'éditeur. Faites Fichier > Enregistrer sous, type « Classeur Excel prenant en charge les macros (*.xlsm) »,
+     dans ce même dossier.
+
+  Vous n'utilisez ensuite que Donnees_Bloomberg.xlsm. Ce fichier contient la macro : une fois créé, il se transfère
+  avec le dossier et il n'y a plus rien à importer sur l'autre PC.
+
+  Si Excel affiche « Les macros ont été bloquées » (classeur reçu par e-mail ou téléchargé) : fermez-le,
+  clic droit sur le fichier > Propriétés > cochez « Débloquer », puis rouvrez-le.
+
+  Sur Mac : au premier export, Excel demande l'autorisation d'accéder aux fichiers data_bloomberg du dossier.
+  Acceptez, sinon la macro ne peut pas écrire. Bloomberg n'existe que sous Windows : sur Mac, seul l'essai
+  avec la feuille TEST est possible.
+
+
+3. CONNECTER LE PRICER À EXCEL
+
+  1. Ouvrez Donnees_Bloomberg.xlsm et activez les macros. L'export démarre seul.
+     La barre d'état d'Excel (en bas) affiche « Export vers le pricer : feuille BBG, hh:mm:ss ».
+  2. Ouvrez New_pricer.html (double-clic). Il se connecte seul en quelques secondes.
+  3. Tant qu'Excel exporte, tout suit le marché : tableau de bord, prix, couverture, smiles et surfaces 3D.
+
+  La macro écrit deux fichiers à côté du classeur : data_bloomberg.js (lu par le pricer) et data_bloomberg.csv.
+  Ne les supprimez pas pendant l'utilisation ; ils sont recréés à chaque export.
+
+  Les trois macros (Alt+F8 sous Windows, Outils > Macro > Macros sur Mac) :
+    DemarrerExport       envoie la feuille BBG (Bloomberg). C'est elle qui démarre à l'ouverture du classeur.
+    DemarrerExportTest   envoie la feuille TEST (valeurs saisies à la main), pour essayer sans Bloomberg.
+    ArreterExport        arrête l'envoi.
+
+  Essai sans Bloomberg : lancez DemarrerExportTest, puis changez une cellule de la feuille TEST (le spot EUR/USD
+  par exemple). Le pricer suit en quelques secondes. Un bandeau rouge « DONNÉES DE TEST » reste affiché.
+
+  Ce que dit le bandeau du tableau de bord :
+    EN DIRECT                  Excel exporte, le pricer est à jour. L'heure du dernier export est affichée.
+    EN RETARD                  Plus d'export depuis 30 secondes : Excel est fermé, la macro est arrêtée,
+                               ou une cellule est en cours de saisie dans Excel (l'export reprend après Entrée).
+    MISE À JOUR REFUSÉE        Excel exporte, mais des cotations manquent (#N/A, Bloomberg pas encore chargé).
+                               Le pricer garde les dernières données valides. Le bouton « Données » liste ce qui manque.
+    Données du rapport         Aucun classeur connecté : le pricer affiche les données figées du rapport.
+
+  Bouton « Données » (en haut à droite) : état de la connexion, réglage des conventions, contrôle des données lues.
+  On peut aussi y choisir un fichier CSV à la main, ou revenir aux données du rapport.
+
+
+4. CE QUE LE PRICER LIT DANS LE CLASSEUR
+
+  Une ligne par ticker, colonnes A à G : Bloc ; Maturité ; Ticker Bloomberg ; Bid ; Ask ; Jours ; Clôture veille.
+
+  Maturités
+    - Obligatoires : ON, 1W, 2W, 3W, 1M, 2M, 3M, 4M, 5M, 6M, 9M, 1Y, 2Y, 3Y, 4Y, 5Y.
+    - Lues en plus si elles sont complètes : 18M, 7Y, 10Y, et toute autre maturité Bloomberg que vous ajoutez.
+    - 18M est un vrai pilier coté : il n'est plus interpolé.
+    - 7Y et 10Y servent au pricer EUR/USD seulement. Le pricer USD/MAD · EUR/MAD s'arrête à 5 ans.
+    - Une maturité facultative incomplète est ignorée, sans bloquer la mise à jour.
+    - Pour ajouter une maturité : copiez les lignes d'une maturité (ATM, RR25, BF25, RR10, BF10, FWD, USD)
+      et changez la colonne Maturité et les tickers. La liste exacte est à lire sur l'écran OVDV du terminal.
+
+  Colonne Clôture veille (lignes SPOT, USDMAD, EURMAD et ATM) : elle donne la variation du jour au tableau de bord.
+  Sans elle, la variation est mesurée depuis l'ouverture du pricer.
+
+  Lignes PARAM (valeur en colonne D)
+    DATE     date de valorisation : aujourd'hui. Le samedi et le dimanche, le marché est fermé : la date est reportée au lundi.
+    W_EUR    part de l'euro dans le panier du dirham, calculée par la feuille PANIER (section 5)
+    PANIER_EUR, PANIER_USD, PANIER_DATE, PANIER_JOURS, PANIER_MODE
+             composition du panier, dernier cours utilisé, nombre de jours retenus et mode de calcul (feuille PANIER)
+    BANDE    bande de fluctuation du dirham autour du cours central, en ± % (5)
+    MARGE    marge par défaut du trader, en points de volatilité (facultatif ; le trader peut la changer dans le pricer)
+    DELTA, ATM, BF, TAUX   pour imposer les conventions depuis Excel (facultatif)
+
+
+5. PANIER DU DIRHAM (feuille PANIER du classeur)
+
+  La feuille PANIER calcule la part de l'euro et celle du dollar dans le panier du dirham, et les envoie au pricer.
+
+  Ce qu'elle contient
+    - L'historique des cours d'achat et de vente de USD/MAD et de EUR/MAD, du 11/08/2022 au 14/12/2026
+      (repris du classeur des pondérations). Le milieu des deux cours est le cours central du dirham.
+    - La composition du panier, par régression : a × EUR/MAD central + b × USD/MAD central = 1.
+      Résultat : a = 0,056221 et b = 0,039773.
+    - Les parts au dernier cours central (14/12/2026) : part du dollar = b × USD/MAD central = 39,64 %,
+      part de l'euro = 60,36 %. C'est la méthode du classeur d'origine.
+
+  Jours retenus : un cours par jour de cotation
+    - Les samedis et les dimanches sont écartés.
+    - Les jours sans cours (#N/A) sont écartés.
+    - Les jours fériés, où le cours de la veille est simplement répété, sont écartés.
+    - Sur les 1 133 lignes de l'historique : 1 050 jours retenus, 78 jours fériés, 5 jours sans cours,
+      aucun samedi ni dimanche. Les lignes écartées restent dans la feuille, en gris, avec leur motif.
+
+  Ce que le pricer reçoit
+    - La part de l'euro (ligne PARAM W_EUR), recalculée en continu avec le spot EUR/USD du classeur :
+      part de l'euro = a × S / (b + a × S). Quand l'euro monte, sa part dans le panier monte.
+    - Elle ne dépend pas d'un cours du dirham publié le jour même : rien à faire le week-end ni les jours fériés.
+    - Cellule B7 de la feuille PANIER : SPOT (par défaut), ou FIXING pour garder les parts du dernier cours central.
+    - Si la feuille est « à vérifier » (moins de 60 jours de cotation, erreur dans l'historique),
+      le pricer reçoit 60 % / 40 % et le signale.
+
+  Dans le pricer
+    - Tableau de bord, bloc « Panier du dirham » : les deux parts, le cours central du panier,
+      l'écart du USD/MAD du marché à ce cours central et sa position dans la bande de ± 5 %.
+    - Les volatilités USD/MAD et EUR/MAD, les primes et la couverture en EUR/USD utilisent ces parts.
+    - Hors de la bande, le pricer avertit : le mapping par le panier est alors moins fiable.
+
+  Mettre l'historique à jour
+    - Collez les nouveaux cours dans les colonnes A à F de la feuille PANIER, du plus récent au plus ancien
+      ou l'inverse. Les colonnes G à N se calculent seules. Le tableau accepte 2 600 lignes (environ 10 ans).
+    - La composition du panier bouge très peu d'une année à l'autre : une mise à jour de temps en temps suffit.
+    - Si Bank Al-Maghrib modifie le panier, indiquez la date du changement en cellule B5 :
+      la régression ne garde que les cours à partir de cette date.
+
+
+6. PRIX CLIENT ET COUVERTURE
+
+  Dans chaque pricer, sous les primes : panneau « Opération client : prix et couverture ».
+
+  Prix client
+    - Le client achète ou vend l'option, Call ou Put.
+    - Prix de départ : cotations du côté du marché (ask si le client achète, bid s'il vend) ou cotations mid.
+    - Marge du trader : il saisit ce qu'il veut, en points de volatilité, en % de la prime ou en montant.
+      Il peut aussi saisir la prime client visée : le bouton « Convertir en marge » calcule la marge correspondante.
+    - Le panneau affiche la prime théorique (mid), la prime client et le gain attendu de la banque.
+    - « Copier la cotation client » prépare un texte sans la marge ni le prix mid.
+    - « Enregistrer dans le journal » garde la cotation. Le journal s'exporte en CSV.
+
+  Couverture en EUR/USD
+    - Delta à couvrir : montant d'EUR/USD à acheter ou à vendre au comptant. Pour une option en dirhams,
+      le delta est transporté vers EUR/USD par le panier.
+    - Réajustement : montant à traiter si EUR/USD bouge du seuil choisi (50 pips par défaut).
+    - Vega : sensibilité à couvrir avec des options EUR/USD de même échéance.
+    - Couverture complète (options en dirhams) : la quantité et le strike de l'option EUR/USD qui reproduit l'option client.
+    - Tout est recalculé à chaque mise à jour du marché.
+
+
+7. SI ÇA NE MARCHE PAS
+
+  Le pricer reste sur « Données du rapport »
+    - Le classeur et New_pricer.html ne sont pas dans le même dossier.
+    - La macro ne tourne pas : regardez la barre d'état d'Excel, relancez DemarrerExport (Alt+F8).
+    - Le fichier data_bloomberg.js n'existe pas dans le dossier : la macro n'a pas pu écrire (dossier OneDrive,
+      dossier en lecture seule). La barre d'état d'Excel donne le numéro de l'erreur.
+    - Dans le pricer, bouton « Données » : la connexion automatique doit être « activée ».
+  Le bandeau affiche « MISE À JOUR REFUSÉE »
+    - Feuille BBG : la colonne Contrôle doit afficher « ok » sur les 16 maturités obligatoires.
+      Corrigez les tickers qui ne répondent pas, ou attendez la fin du chargement Bloomberg.
+  Les macros sont bloquées par la politique de la banque
+    - Enregistrez la feuille BBG au format CSV (séparateur point-virgule), puis dans le pricer :
+      bouton « Données » > « Choisir un fichier CSV à la main ». Sous Chrome et Edge, le pricer suit ensuite ce fichier.
+
+
+8. À SAVOIR AVANT UNE UTILISATION RÉELLE
+
+  - La macro a été relue ligne par ligne, mais elle n'a pas été exécutée dans Excel, ni sous Windows ni sur Mac.
+    Le pricer a été testé avec un programme qui écrit le même fichier qu'elle, toutes les 5 secondes.
+    Faites un premier essai avec DemarrerExportTest.
+  - Les tickers de la feuille BBG et le champ PX_CLOSE_1D suivent la nomenclature Bloomberg, mais ils n'ont pas pu
+    être interrogés : vérifiez-les sur le terminal (SECF, OVDV, FLDS).
+  - Convention du butterfly (one-vol ou simple) : à régler dans le pricer comme sur l'écran OVDV.
+  - Les lignes 18M, 7Y et 10Y de la feuille TEST et du fichier d'exemple sont des valeurs fictives.
+  - Feuille PANIER : ses formules ont été recalculées par un programme indépendant, avec les mêmes résultats
+    que le calcul direct, mais le classeur n'a pas été ouvert dans Excel. L'historique s'arrête au 14/12/2026
+    et ne se prolonge pas seul : la source des cours du dirham à la banque est à brancher ou à coller.
+  - Feuille TEST : le spot EUR/USD (1,1205) et le USD/MAD (9,28) sont ceux du rapport, pas ceux du 14/12/2026.
+    La part de l'euro y vaut donc 61,30 %, et non 60,36 %. Avec Bloomberg, les deux se rejoignent.
+  - Au-delà d'un an, les taux de swap sont traités comme des taux zéro-coupon annuels : c'est une approximation,
+    plus sensible à 7 et 10 ans. Les jours fériés ne sont pas pris en compte dans le calcul des jours.
+  - La couverture en EUR/USD ne couvre pas le risque propre au dirham : bande de fluctuation de ± 5 %,
+    interventions de Bank Al-Maghrib, changement du panier.
+  - La marge est libre : il n'y a ni grille ni validation. Le journal est gardé dans le navigateur du poste :
+    exportez-le en CSV pour le conserver. Ce n'est pas un système d'audit.
+  - Les prix sont indicatifs. Une cotation à un client suppose la validation interne du modèle et des marges.
+
+  TABLEAU DE BORD DU LIVRE (partie 3, ajoutée le 21/12/2026)
+  Il se trouve sous les parties 1 et 2 du panneau « Opération client », dans les deux pricers.
+  1. Coter l'option en partie 1, puis cliquer sur « Ajouter au livre » (avec un client ou avec une autre banque).
+  2. Chaque matin, lire la ligne d'état : « Rien à couvrir » ou « action à faire ».
+     Delta net = delta de toutes les options + euros détenus. Au-delà de la limite, le montant à acheter ou à vendre s'affiche.
+     Vega net = somme des vegas. Au-delà de la limite, l'option EUR/USD à traiter s'affiche (nominal, strike, durée, prime).
+  3. Une fois l'opération passée au marché, cliquer sur « C'est fait » : le livre et l'historique sont mis à jour.
+  4. « Enregistrer le relevé du matin » garde la trace du jour. L'historique s'exporte en CSV.
+  - Les limites (± 100 000 EUR et ± 6 000 USD par point) sont celles de la simulation : à remplacer par celles du desk.
+  - Changer la date ou le cours EUR/USD fait un scénario ; « Revenir au marché » l'annule.
+  - Le livre est commun aux deux pricers. Il est gardé dans le navigateur de ce poste : le tableau n'envoie aucun ordre.
+  - Passer le livre sur un autre PC (ajouté le 23/12/2026) : sur ce PC, « Sauvegarder le livre » crée un fichier
+    livre_options_AAAA-MM-JJ.json (options, euros détenus, limites, historique). Le copier sur l'autre PC, ouvrir le pricer
+    là-bas, puis « Charger le livre » et choisir ce fichier. Le livre chargé remplace celui de ce PC.
+    Ensuite chaque PC a son propre livre : ils ne se synchronisent pas.
+  - Les vegas de durées différentes sont additionnés : c'est une simplification.
+
+  Sources et tests : dans le projet de stage (2_Code_Python_et_Application/new_pricer_src), pas dans ce dossier.
